@@ -1,0 +1,21 @@
+{
+  "index_patterns": ["freshcart-traces-*", "freshcart-metrics-*"],
+  "template": {
+    "settings": {
+      "index.lifecycle.name": "freshcart-ilm-policy"
+    },
+    "mappings": {
+      "properties": {
+        "org_id": {
+          "type": "keyword"
+        },
+        "request_id": {
+          "type": "keyword"
+        },
+        "@timestamp": {
+          "type": "date"
+        }
+      }
+    }
+  }
+}
