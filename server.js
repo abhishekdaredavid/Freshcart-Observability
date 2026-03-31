@@ -32,7 +32,29 @@ app.use(apiLimiter);
 
 // Middleware to parse JSON bodies 
 app.use(express.json());
+const { trace } = require('@opentelemetry/api');
+const crypto = require('crypto');
 
+// --- OPENTELEMETRY MIDDLEWARE ---
+app.use((req, res, next) => {
+    const span = trace.getActiveSpan();
+    if (span) {
+        // Generate unique request_id
+        const requestId = crypto.randomUUID();
+        
+        // Extract org_id from body, query, params, or headers
+        const orgId = req.body?.orgId || req.query?.orgId || req.params?.orgId || req.headers['x-org-id'] || 'unknown_org';
+
+        // Add mandatory attributes to the current span
+        span.setAttribute('request_id', requestId);
+        span.setAttribute('org_id', orgId);
+
+        // Attach to request object so child spans can use it
+        req.requestId = requestId;
+        req.orgId = orgId;
+    }
+    next();
+});
 // --- ROUTES ---
 // --- ROUTES ---
 const productRoutes = require('./routes/products');
